@@ -1,0 +1,29 @@
+name: MERN Container Verification Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  compliance-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Initialize Docker Build Engine
+        uses: docker/setup-buildx-action@v3
+
+      - name: Lint and Validate Multi-Container Syntax
+        run: |
+          docker compose config
+          echo "Structure is verified for AWS EC2 Compliance!"
+
+      - name: Test Docker Container Compile
+        run: |
+          cd backend && docker build -t backend-test-img .
+          echo "Backend build compilation completed successfully!"

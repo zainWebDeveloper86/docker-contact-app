@@ -1,7 +1,7 @@
 import express from "express";
 import dotenv from "dotenv";
 dotenv.config();
-import userRouter from './routes/users.routes.js'
+import userRouter from "./routes/users.routes.js";
 import authMiddleware from "./middleware/auth.middleware.js";
 import { connectionDB } from "./config/database.js";
 import contactRouter from "./routes/contacts.routes.js";
@@ -15,7 +15,7 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
-const PORT = process.env.PORT || 8000;
+const PORT = process.env.PORT || 5000;
 
 // Database
 connectionDB();
@@ -26,18 +26,17 @@ app.use(express.json());
 
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-app.use(cors({
-  origin: process.env.CLIENT_URL,
-  methods: ["GET", "POST", "PUT", "DELETE"],
-  credentials: true
-}))
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL,
+  }),
+);
 
-//Middleware for routes
-app.use("/api/users",userRouter)
+// 🌍 Public Routes (No token required for register/login)
+app.use("/api/users", userRouter);
 
-// authorization
-app.use(authMiddleware)
-app.use("/api/contacts", contactRouter);
+// 🔐 Protected Routes (Strictly token verified via middleware placement)
+app.use("/api/contacts", authMiddleware, contactRouter);
 
 app.use((error, req, res, next) => {
   if (error instanceof multer.MulterError) {
@@ -50,7 +49,6 @@ app.use((error, req, res, next) => {
   next();
 });
 
-
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
@@ -61,6 +59,5 @@ app.get("/", (req, res) => {
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
-
 
 export default app;
